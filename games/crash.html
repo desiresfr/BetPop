@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    /* Crash game unique styles - hand-crafted feel */
+    .crash-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 25px;
+    }
+    
+    .crash-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .crash-header h2 {
+      font-size: 2.4rem;
+      color: #f472b6;
+      text-shadow: 0 0 20px rgba(244, 114, 182, 0.4);
+      margin-bottom: 8px;
+    }
+    
+    .crash-header p {
+      color: #a1a1aa;
+      font-size: 1.05rem;
+    }
+    
+    /* Bet input section */
+    .bet-panel {
+      background: linear-gradient(165deg, rgba(30, 20, 50, 0.9), rgba(20, 15, 35, 0.95));
+      border: 2px solid #c026d3;
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 25px;
+    }
+    
+    .bet-panel h3 {
+      color: #e879f9;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .bet-row {
+      display: flex;
+      gap: 20px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    
+    .bet-input-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    
+    .bet-input-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d1d5db;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    
+    .bet-input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      background: rgba(10, 10, 20, 0.7);
+      border: 2px solid #a855f7;
+      border-radius: 10px;
+      color: #fafafa;
+    }
+    
+    .bet-input-group input:focus {
+      border-color: #f472b6;
+      box-shadow: 0 0 15px rgba(244, 114, 182, 0.3);
+      outline: none;
+    }
+    
+    .points-display-panel {
+      padding: 14px 20px;
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.2), rgba(126, 34, 158, 0.25));
+      border-radius: 10px;
+      border: 1px solid #9333ea;
+    }
+    
+    .points-display-panel span {
+      color: #f472b6;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    
+    /* Chart display area */
+    .chart-wrapper {
+      background: linear-gradient(180deg, rgba(10, 8, 20, 0.95), rgba(5, 5, 15, 0.98));
+      border: 3px solid #c026d3;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 25px;
+      min-height: 320px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .multiplier-counter {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 3rem;
+      font-weight: 800;
+      color: #f472b6;
+      text-shadow: 0 0 25px rgba(244, 114, 182, 0.6);
+      font-family: 'Courier New', monospace;
+    }
+    
+    .multiplier-counter.crashed {
+      color: #ef4444;
+      animation: shake 0.4s ease;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    /* Chart bar */
+    .chart-visual {
+      position: absolute;
+      bottom: 30px;
+      left: 30px;
+      width: 0;
+      height: 0;
+      background: linear-gradient(90deg, #a855f7, #c026d3, #f472b6);
+      border-radius: 0 4px 4px 0;
+      transition: width 0.08s linear;
+      min-height: 30px;
+      box-shadow: 0 0 20px rgba(192, 38, 211, 0.5);
+    }
+    
+    /* Status messages */
+    .game-status {
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: none;
+    }
+    
+    .game-status.cashed {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 2px solid #10b981;
+      color: #10b981;
+    }
+    
+    .game-status.crashed-game {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid #ef4444;
+      color: #ef4444;
+    }
+    
+    /* Action buttons */
+    .action-row {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .action-row button {
+      padding: 14px 35px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    
+    .cashout-btn {
+      background: linear-gradient(160deg, #059669, #047857);
+      border: 2px solid #10b981;
+    }
+    
+    .cashout-btn:hover:not(:disabled) {
+      background: linear-gradient(160deg, #047857, #065f46);
+    }
+    
+    .cashout-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    
+    /* Instructions */
+    .instructions {
+      background: rgba(30, 25, 45, 0.6);
+      border-left: 4px solid #c026d3;
+      padding: 20px 25px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 30px;
+    }
+    
+    .instructions h3 {
+      color: #e879f9;
+      margin-bottom: 15px;
+    }
+    
+    .instructions ol {
+      margin-left: 20px;
+      color: #a1a1aa;
+    }
+    
+    .instructions li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <div class="crash-wrapper">
+      <div class="crash-header">
+        <h2>📈 Crash</h2>
+        <p>Watch the multiplier climb - cash out before it crashes!</p>
+      </div>
+
+      <div id="bettingPhase">
+        <div class="bet-panel">
+          <h3>🚀 Place Your Bet</h3>
+          <div class="bet-row">
+            <div class="bet-input-group">
+              <label for="betAmount">Bet Amount (min 10):</label>
+              <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+            </div>
+            <div class="bet-input-group">
+              <label>Your Points:</label>
+              <div class="points-display-panel">
+                <span class="points-display-value">1000</span>
+              </div>
+            </div>
+          </div>
+          <button id="startBtn" class="btn" style="display: block; margin: 25px auto 0; padding: 15px 45px; font-size: 1.1rem;">Start Game</button>
+        </div>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="chart-wrapper">
+          <div class="multiplier-counter" id="multiplier">1.00x</div>
+          <div class="chart-visual" id="chartVisual"></div>
+        </div>
+
+        <div class="action-row">
+          <button id="cashoutBtn" class="btn cashout-btn" disabled>💰 Cash Out</button>
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">New Game</button>
+        </div>
+
+        <div id="result" class="game-status"></div>
+      </div>
+
+      <section class="instructions">
+        <h3>How to Play Crash</h3>
+        <ol>
+          <li><strong>Place your bet</strong> - Enter your bet amount and hit Start.</li>
+          <li><strong>Watch the multiplier</strong> - It climbs continuously from 1.00x upward.</li>
+          <li><strong>Cash out anytime</strong> - Click Cash Out to lock in your winnings!</li>
+          <li><strong>Don't crash!</strong> - If the multiplier crashes before you cash out, you lose your bet.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    let multiplier = 1.0;
+    let betAmount = 0;
+    let gameActive = false;
+    let crashPoint = 0;
+    let animationId = null;
+
+    const startBtn = document.getElementById('startBtn');
+    const cashoutBtn = document.getElementById('cashoutBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betInput = document.getElementById('betAmount');
+    const multiplierDisplay = document.getElementById('multiplier');
+    const chartVisual = document.getElementById('chartVisual');
+    const resultDiv = document.getElementById('result');
+
+    startBtn.addEventListener('click', startGame);
+    cashoutBtn.addEventListener('click', cashout);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function startGame() {
+      const bet = parseInt(betInput.value);
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+      if (!app.subtractPoints(bet)) return;
+
+      betAmount = bet;
+      multiplier = 1.0;
+      gameActive = true;
+      cashoutBtn.disabled = false;
+      
+      // Random crash point - more exciting gameplay
+      crashPoint = 1.5 + Math.random() * 40;
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+      resultDiv.className = 'game-status';
+      resultDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      chartVisual.style.width = '0';
+      
+      runGame();
+    }
+
+    function runGame() {
+      const maxWidth = 600;
+      const chartDiv = document.querySelector('.chart-wrapper');
+      const chartWidth = chartDiv ? chartDiv.offsetWidth - 90 : maxWidth;
+      
+      animationId = setInterval(() => {
+        if (!gameActive) {
+          clearInterval(animationId);
+          return;
+        }
+
+        multiplier += 0.012 + Math.random() * 0.04;
+        multiplier = Math.min(multiplier, crashPoint + 0.3);
+
+        multiplierDisplay.textContent = multiplier.toFixed(2) + 'x';
+
+        const chartWidthPx = Math.min((multiplier / 50) * chartWidth, chartWidth);
+        chartVisual.style.width = chartWidthPx + 'px';
+
+        if (multiplier >= crashPoint) {
+          crash();
+          clearInterval(animationId);
+        }
+      }, 60);
+    }
+
+    function cashout() {
+      if (!gameActive) return;
+      gameActive = false;
+      cashoutBtn.disabled = true;
+
+      const winnings = Math.floor(betAmount * multiplier);
+      app.addPoints(winnings);
+      app.recordGame('Crash', winnings - betAmount);
+
+      resultDiv.className = 'game-status cashed';
+      resultDiv.textContent = `✨ Cashed out at ${multiplier.toFixed(2)}x! Won ${winnings} points!`;
+      newGameBtn.style.display = 'inline-block';
+
+      multiplierDisplay.style.color = '#10b981';
+    }
+
+    function crash() {
+      gameActive = false;
+      cashoutBtn.disabled = true;
+      app.recordGame('Crash', -betAmount);
+
+      multiplierDisplay.classList.add('crashed');
+      resultDiv.className = 'game-status crashed-game';
+      resultDiv.textContent = `💥 Crashed at ${multiplier.toFixed(2)}x! Lost ${betAmount} points.`;
+      newGameBtn.style.display = 'inline-block';
+    }
+
+    function resetGame() {
+      multiplier = 1.0;
+      betAmount = 0;
+      gameActive = false;
+      crashPoint = 0;
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+      resultDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+      multiplierDisplay.classList.remove('crashed');
+      multiplierDisplay.style.color = '#f472b6';
+      multiplierDisplay.textContent = '1.00x';
+
+      betInput.max = Math.max(10, app.user.points);
+    }
+
+    betInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

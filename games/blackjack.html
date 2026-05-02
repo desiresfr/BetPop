@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackjack - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .game-board {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+      border: 3px solid var(--success-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .hand {
+      margin: 30px 0;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border: 2px solid var(--primary-color);
+    }
+
+    .cards-container {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      min-height: 150px;
+    }
+
+    .card {
+      width: 80px;
+      height: 120px;
+      background: white;
+      border: 2px solid #000;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      animation: dealCard 0.5s ease;
+    }
+
+    @keyframes dealCard {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .hand-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      padding: 12px 30px;
+      font-size: 1rem;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 1.2rem;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .status.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+
+    .status.lose {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      border: 2px solid var(--danger-color);
+    }
+
+    .status.push {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning-color);
+      border: 2px solid var(--warning-color);
+    }
+
+    .bet-section {
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid var(--primary-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .bet-input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .dealer-label {
+      color: var(--text-light);
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .player-label {
+      color: var(--text-light);
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🃏 Blackjack</h2>
+
+    <div class="game-board">
+      <div class="bet-section" id="bettingPhase">
+        <h3>Place Your Bet</h3>
+        <div class="bet-input-group">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+        <button id="dealBtn" class="btn" style="margin-top: 20px; display: block; margin-left: auto; margin-right: auto;">Deal Cards</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="hand">
+          <div class="dealer-label">Dealer's Hand</div>
+          <div class="cards-container" id="dealerCards"></div>
+          <div class="hand-value" id="dealerValue"></div>
+        </div>
+
+        <div class="hand">
+          <div class="player-label">Your Hand</div>
+          <div class="cards-container" id="playerCards"></div>
+          <div class="hand-value" id="playerValue"></div>
+        </div>
+
+        <div id="status" class="status" style="display: none;"></div>
+
+        <div class="controls">
+          <button id="hitBtn" class="btn">Hit</button>
+          <button id="standBtn" class="btn">Stand</button>
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Objective</h3>
+          <p>Get a hand total as close to 21 as possible without going over. Beat the dealer's hand!</p>
+        </div>
+        <div class="card">
+          <h3>Hit or Stand</h3>
+          <p>Click "Hit" to request another card, or "Stand" to stop and let the dealer play.</p>
+        </div>
+        <div class="card">
+          <h3>Winning</h3>
+          <p>Win if your hand is higher than the dealer's without busting. Bust (over 21) = automatic loss.</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 40px;">
+      <h3>🎯 Card Values</h3>
+      <div class="card">
+        <p><strong>Number Cards:</strong> Face value (2-10)</p>
+        <p><strong>Face Cards:</strong> 10 points (J, Q, K)</p>
+        <p><strong>Ace:</strong> 11 or 1 points (automatically best value)</p>
+        <p><strong>Blackjack:</strong> Ace + 10-value card = 21 on first two cards (pays 1.5x)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    let deck = [];
+    let playerHand = [];
+    let dealerHand = [];
+    let currentBet = 0;
+    let gameActive = false;
+
+    const dealBtn = document.getElementById('dealBtn');
+    const hitBtn = document.getElementById('hitBtn');
+    const standBtn = document.getElementById('standBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betAmountInput = document.getElementById('betAmount');
+    const bettingPhase = document.getElementById('bettingPhase');
+    const gamePhase = document.getElementById('gamePhase');
+    const statusDiv = document.getElementById('status');
+
+    dealBtn.addEventListener('click', startGame);
+    hitBtn.addEventListener('click', playerHit);
+    standBtn.addEventListener('click', playerStand);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function createDeck() {
+      deck = [];
+      for (let suit of SUITS) {
+        for (let rank of RANKS) {
+          deck.push(rank + suit);
+        }
+      }
+      deck = GameUtils.shuffle(deck);
+    }
+
+    function getCardValue(card) {
+      const rank = card.slice(0, -1);
+      if (rank === 'A') return 11;
+      if (['J', 'Q', 'K'].includes(rank)) return 10;
+      return parseInt(rank);
+    }
+
+    function calculateHand(hand) {
+      let value = 0;
+      let aces = 0;
+      
+      for (let card of hand) {
+        const cardValue = getCardValue(card);
+        value += cardValue;
+        if (card.startsWith('A')) aces++;
+      }
+
+      while (value > 21 && aces > 0) {
+        value -= 10;
+        aces--;
+      }
+
+      return value;
+    }
+
+    function drawCard() {
+      if (deck.length === 0) createDeck();
+      return deck.pop();
+    }
+
+    function displayHand(hand, elementId) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+      hand.forEach(card => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card';
+        cardEl.textContent = card;
+        container.appendChild(cardEl);
+      });
+    }
+
+    function updateHandValues() {
+      const playerValue = calculateHand(playerHand);
+      const dealerValue = calculateHand(dealerHand);
+
+      document.getElementById('playerValue').textContent = `Total: ${playerValue}`;
+      document.getElementById('dealerValue').textContent = `Total: ${dealerValue}`;
+
+      return { playerValue, dealerValue };
+    }
+
+    function startGame() {
+      const bet = parseInt(betAmountInput.value);
+      
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+
+      if (!app.subtractPoints(bet)) return;
+
+      currentBet = bet;
+      createDeck();
+      playerHand = [drawCard(), drawCard()];
+      dealerHand = [drawCard(), drawCard()];
+      gameActive = true;
+
+      bettingPhase.style.display = 'none';
+      gamePhase.style.display = 'block';
+      statusDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+      hitBtn.disabled = false;
+      standBtn.disabled = false;
+
+      displayHand(playerHand, 'playerCards');
+      displayHand([dealerHand[0], '?'], 'dealerCards');
+      updateHandValues();
+
+      const playerValue = calculateHand(playerHand);
+      if (playerValue === 21) {
+        showBlackjack();
+      }
+    }
+
+    function playerHit() {
+      playerHand.push(drawCard());
+      displayHand(playerHand, 'playerCards');
+      const { playerValue } = updateHandValues();
+
+      if (playerValue > 21) {
+        endGame(false, 'bust');
+      } else if (playerValue === 21) {
+        playerStand();
+      }
+    }
+
+    function playerStand() {
+      hitBtn.disabled = true;
+      standBtn.disabled = true;
+
+      displayHand(dealerHand, 'dealerCards');
+      let dealerValue = calculateHand(dealerHand);
+
+      while (dealerValue < 17) {
+        dealerHand.push(drawCard());
+        displayHand(dealerHand, 'dealerCards');
+        dealerValue = calculateHand(dealerHand);
+      }
+
+      updateHandValues();
+      compareHands();
+    }
+
+    function compareHands() {
+      const playerValue = calculateHand(playerHand);
+      const dealerValue = calculateHand(dealerHand);
+
+      if (dealerValue > 21) {
+        endGame(true, 'dealer-bust');
+      } else if (playerValue > dealerValue) {
+        endGame(true, 'win');
+      } else if (playerValue < dealerValue) {
+        endGame(false, 'lose');
+      } else {
+        endGame(true, 'push');
+      }
+    }
+
+    function showBlackjack() {
+      app.addPoints(Math.floor(currentBet * 1.5));
+      app.recordGame('Blackjack', Math.floor(currentBet * 0.5));
+      statusDiv.textContent = '🎉 BLACKJACK! You won ' + Math.floor(currentBet * 1.5) + ' points!';
+      statusDiv.className = 'status win';
+      statusDiv.style.display = 'block';
+      hitBtn.disabled = true;
+      standBtn.disabled = true;
+      newGameBtn.style.display = 'block';
+      gameActive = false;
+    }
+
+    function endGame(playerWins, reason) {
+      gameActive = false;
+      let message = '';
+      let resultClass = '';
+
+      if (reason === 'bust') {
+        message = '💥 BUST! You went over 21. You lost ' + currentBet + ' points.';
+        resultClass = 'lose';
+        app.recordGame('Blackjack', -currentBet);
+      } else if (reason === 'dealer-bust') {
+        const winnings = currentBet * 2;
+        message = '🎉 Dealer busted! You won ' + winnings + ' points!';
+        resultClass = 'win';
+        app.addPoints(winnings);
+        app.recordGame('Blackjack', currentBet);
+      } else if (reason === 'win') {
+        const winnings = currentBet * 2;
+        message = '🎉 You won! You earned ' + winnings + ' points!';
+        resultClass = 'win';
+        app.addPoints(winnings);
+        app.recordGame('Blackjack', currentBet);
+      } else if (reason === 'lose') {
+        message = '😔 Dealer wins. You lost ' + currentBet + ' points.';
+        resultClass = 'lose';
+        app.recordGame('Blackjack', -currentBet);
+      } else if (reason === 'push') {
+        message = '🤝 Push (Tie). Your ' + currentBet + ' points are returned.';
+        resultClass = 'push';
+        app.addPoints(currentBet);
+        app.recordGame('Blackjack', 0);
+      }
+
+      statusDiv.textContent = message;
+      statusDiv.className = 'status ' + resultClass;
+      statusDiv.style.display = 'block';
+      newGameBtn.style.display = 'block';
+    }
+
+    function resetGame() {
+      playerHand = [];
+      dealerHand = [];
+      currentBet = 0;
+      gameActive = false;
+
+      bettingPhase.style.display = 'block';
+      gamePhase.style.display = 'none';
+      statusDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      betAmountInput.max = Math.max(10, app.user.points);
+    }
+
+    // Initialize
+    betAmountInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

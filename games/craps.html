@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craps - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .craps-table {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+      border: 3px solid var(--success-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .dice-container {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 40px 0;
+    }
+
+    .dice {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border: 3px solid #000;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      color: #000;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      animation: rollDice 0.5s ease;
+    }
+
+    .dice.rolling {
+      animation: rollDice 0.3s linear infinite;
+    }
+
+    @keyframes rollDice {
+      0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+      50% { transform: rotateX(20deg) rotateY(20deg); }
+    }
+
+    .total-display {
+      text-align: center;
+      font-size: 2rem;
+      margin: 20px 0;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    .game-info {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .info-box {
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .bet-section {
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .status-message {
+      text-align: center;
+      font-size: 1.2rem;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .status-message.show {
+      display: block;
+    }
+
+    .status-message.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+
+    .status-message.lose {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      border: 2px solid var(--danger-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎲 Craps</h2>
+
+    <div class="craps-table">
+      <div id="bettingPhase">
+        <h3>Place Your Bet</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+        <button id="rollBtn" class="btn" style="display: block; margin: 20px auto; padding: 15px 40px; font-size: 1.2rem;">🎲 ROLL!</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="game-info">
+          <div class="info-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Come Out Roll</div>
+            <div style="font-size: 1.5rem; color: var(--accent-color); font-weight: bold;" id="point">--</div>
+          </div>
+          <div class="info-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Your Bet</div>
+            <div style="font-size: 1.5rem; color: var(--accent-color); font-weight: bold;" id="betDisplay">0</div>
+          </div>
+        </div>
+
+        <div class="dice-container">
+          <div class="dice" id="dice1">🎲</div>
+          <div class="dice" id="dice2">🎲</div>
+        </div>
+
+        <div class="total-display">Total: <span id="total">0</span></div>
+        <div id="status" class="status-message"></div>
+
+        <div class="controls">
+          <button id="rollAgainBtn" class="btn">Roll Again</button>
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Craps</h3>
+      <div class="card">
+        <h3>Come Out Roll</h3>
+        <p>Roll the dice. If you get 7 or 11, you win immediately (Natural). If you get 2, 3, or 12, you lose (Craps). Any other number becomes your Point.</p>
+      </div>
+      <div class="card">
+        <h3>Point Established</h3>
+        <p>Once a Point is set, keep rolling. If you roll your Point again, you win! If you roll a 7, you lose (Seven Out).</p>
+      </div>
+      <div class="card">
+        <h3>Payouts</h3>
+        <p>Win = 1:1 payout. Lose = You lose your bet. Natural (7 or 11) = Instant win with 2x payout.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    let point = null;
+    let betAmount = 0;
+    let gameActive = false;
+    const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+    const rollBtn = document.getElementById('rollBtn');
+    const rollAgainBtn = document.getElementById('rollAgainBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betInput = document.getElementById('betAmount');
+    const dice1 = document.getElementById('dice1');
+    const dice2 = document.getElementById('dice2');
+    const totalDisplay = document.getElementById('total');
+    const pointDisplay = document.getElementById('point');
+    const betDisplay = document.getElementById('betDisplay');
+    const statusDiv = document.getElementById('status');
+
+    rollBtn.addEventListener('click', startGame);
+    rollAgainBtn.addEventListener('click', rollDice);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function startGame() {
+      const bet = parseInt(betInput.value);
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+      if (!app.subtractPoints(bet)) return;
+
+      betAmount = bet;
+      point = null;
+      gameActive = true;
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+      betDisplay.textContent = betAmount;
+      pointDisplay.textContent = '--';
+      rollDice(true);
+    }
+
+    function rollDice(isFirst = false) {
+      const d1 = GameUtils.randomNum(1, 6);
+      const d2 = GameUtils.randomNum(1, 6);
+      const total = d1 + d2;
+
+      dice1.classList.add('rolling');
+      dice2.classList.add('rolling');
+
+      setTimeout(() => {
+        dice1.classList.remove('rolling');
+        dice2.classList.remove('rolling');
+        dice1.textContent = DICE_FACES[d1 - 1];
+        dice2.textContent = DICE_FACES[d2 - 1];
+        totalDisplay.textContent = total;
+
+        setTimeout(() => {
+          if (isFirst) {
+            handleComeOutRoll(total);
+          } else {
+            handlePointRoll(total);
+          }
+        }, 500);
+      }, 600);
+    }
+
+    function handleComeOutRoll(total) {
+      if (total === 7 || total === 11) {
+        const winnings = betAmount * 2;
+        app.addPoints(winnings);
+        app.recordGame('Craps', winnings - betAmount);
+        statusDiv.className = 'status-message show win';
+        statusDiv.textContent = `🎉 Natural (${total})! You won ${winnings} points!`;
+        rollAgainBtn.style.display = 'none';
+        newGameBtn.style.display = 'block';
+        gameActive = false;
+      } else if (total === 2 || total === 3 || total === 12) {
+        app.recordGame('Craps', -betAmount);
+        statusDiv.className = 'status-message show lose';
+        statusDiv.textContent = `💥 Craps (${total})! You lost ${betAmount} points.`;
+        rollAgainBtn.style.display = 'none';
+        newGameBtn.style.display = 'block';
+        gameActive = false;
+      } else {
+        point = total;
+        pointDisplay.textContent = total;
+        statusDiv.className = 'status-message show';
+        statusDiv.textContent = `Point established: ${total}. Roll again!`;
+        statusDiv.style.background = 'rgba(139, 92, 246, 0.2)';
+        statusDiv.style.borderColor = 'var(--primary-color)';
+        statusDiv.style.color = 'var(--text-light)';
+      }
+    }
+
+    function handlePointRoll(total) {
+      if (total === point) {
+        const winnings = betAmount * 2;
+        app.addPoints(winnings);
+        app.recordGame('Craps', winnings - betAmount);
+        statusDiv.className = 'status-message show win';
+        statusDiv.textContent = `🎉 Made your Point (${total})! You won ${winnings} points!`;
+        rollAgainBtn.style.display = 'none';
+        newGameBtn.style.display = 'block';
+        gameActive = false;
+      } else if (total === 7) {
+        app.recordGame('Craps', -betAmount);
+        statusDiv.className = 'status-message show lose';
+        statusDiv.textContent = `Seven Out (7)! You lost ${betAmount} points.`;
+        rollAgainBtn.style.display = 'none';
+        newGameBtn.style.display = 'block';
+        gameActive = false;
+      } else {
+        statusDiv.textContent = `${total} - Keep rolling for ${point}!`;
+      }
+    }
+
+    function resetGame() {
+      point = null;
+      betAmount = 0;
+      gameActive = false;
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+      rollAgainBtn.style.display = 'block';
+      newGameBtn.style.display = 'none';
+      statusDiv.style.display = 'none';
+
+      betInput.max = Math.max(10, app.user.points);
+    }
+
+    betInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

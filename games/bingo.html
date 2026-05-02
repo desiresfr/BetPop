@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dice Roll - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .dice-game {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+      border: 3px solid var(--primary-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .dice-container {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 40px 0;
+    }
+
+    .single-dice {
+      width: 120px;
+      height: 120px;
+      background: white;
+      border: 4px solid #000;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      font-weight: bold;
+      color: #000;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      animation: rollDice 0.6s ease;
+    }
+
+    .single-dice.rolling {
+      animation: rollDice 0.3s linear infinite;
+    }
+
+    @keyframes rollDice {
+      0% { transform: rotateX(0) rotateY(0) rotateZ(0); }
+      50% { transform: rotateX(30deg) rotateY(30deg) rotateZ(30deg); }
+      100% { transform: rotateX(60deg) rotateY(60deg) rotateZ(60deg); }
+    }
+
+    .dice-faces {
+      ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅']
+    }
+
+    .total-display {
+      text-align: center;
+      font-size: 2rem;
+      margin: 20px 0;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    .prediction-section {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .prediction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin: 15px 0;
+    }
+
+    .prediction-btn {
+      padding: 12px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-light);
+      font-weight: bold;
+    }
+
+    .prediction-btn:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--accent-color);
+    }
+
+    .prediction-btn.selected {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      color: white;
+    }
+
+    .controls {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .controls button {
+      padding: 12px 40px;
+      font-size: 1.1rem;
+      margin: 0 10px;
+    }
+
+    .result {
+      text-align: center;
+      font-size: 1.3rem;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+
+    .result.lose {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      border: 2px solid var(--danger-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎲 Dice Roll</h2>
+
+    <div class="dice-game">
+      <div id="bettingPhase">
+        <h3>Place Your Bet</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prediction-section">
+          <h4>Choose Your Prediction:</h4>
+          <div class="prediction-grid">
+            <button class="prediction-btn selected" data-prediction="higher">🔺 Higher than 7</button>
+            <button class="prediction-btn" data-prediction="lower">🔻 Lower than 7</button>
+            <button class="prediction-btn" data-prediction="even">⚖️ Even Number</button>
+            <button class="prediction-btn" data-prediction="odd">🔢 Odd Number</button>
+            <button class="prediction-btn" data-prediction="double">🎲 Double (Same)</button>
+          </div>
+        </div>
+
+        <button id="rollBtn" class="btn" style="display: block; margin: 20px auto; padding: 15px 40px; font-size: 1.2rem;">🎲 ROLL!</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="dice-container">
+          <div class="single-dice" id="dice1">🎲</div>
+          <div class="single-dice" id="dice2">🎲</div>
+        </div>
+
+        <div class="total-display">Total: <span id="total">0</span></div>
+
+        <div id="result" class="result"></div>
+
+        <div class="controls">
+          <button id="newGameBtn" class="btn btn-secondary">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Dice Roll</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Make a Prediction</h3>
+          <p>Choose what you think the dice roll total will be: Higher/Lower than 7, Even/Odd, or a Double.</p>
+        </div>
+        <div class="card">
+          <h3>Roll the Dice</h3>
+          <p>Two dice are rolled. The sum determines if you win or lose.</p>
+        </div>
+        <div class="card">
+          <h3>Win Big</h3>
+          <p>Correct predictions pay 1.5x to 4x your bet depending on difficulty!</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 40px;">
+      <h3>💰 Payouts</h3>
+      <div class="card">
+        <p><strong>Higher/Lower:</strong> 1.5x payout (Higher: 8-12, Lower: 2-6)</p>
+        <p><strong>Even/Odd:</strong> 1.5x payout</p>
+        <p><strong>Double:</strong> 4x payout (2, 4, 6, 8, 10, 12)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+    let prediction = 'higher';
+    let betAmount = 0;
+
+    const rollBtn = document.getElementById('rollBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betInput = document.getElementById('betAmount');
+    const predictionBtns = document.querySelectorAll('.prediction-btn');
+    const dice1 = document.getElementById('dice1');
+    const dice2 = document.getElementById('dice2');
+    const totalDisplay = document.getElementById('total');
+    const resultDiv = document.getElementById('result');
+
+    predictionBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        predictionBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        prediction = btn.dataset.prediction;
+      });
+    });
+
+    rollBtn.addEventListener('click', rollDice);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function rollDice() {
+      const bet = parseInt(betInput.value);
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+      if (!app.subtractPoints(bet)) return;
+
+      betAmount = bet;
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+
+      const d1 = GameUtils.randomNum(1, 6);
+      const d2 = GameUtils.randomNum(1, 6);
+      const total = d1 + d2;
+
+      dice1.classList.add('rolling');
+      dice2.classList.add('rolling');
+
+      setTimeout(() => {
+        dice1.classList.remove('rolling');
+        dice2.classList.remove('rolling');
+        dice1.textContent = DICE_FACES[d1 - 1];
+        dice2.textContent = DICE_FACES[d2 - 1];
+        totalDisplay.textContent = total;
+
+        setTimeout(() => {
+          evaluateResult(total);
+        }, 500);
+      }, 800);
+    }
+
+    function evaluateResult(total) {
+      let won = false;
+      let multiplier = 0;
+
+      switch (prediction) {
+        case 'higher':
+          won = total > 7;
+          multiplier = won ? 1.5 : 0;
+          break;
+        case 'lower':
+          won = total < 7;
+          multiplier = won ? 1.5 : 0;
+          break;
+        case 'even':
+          won = total % 2 === 0;
+          multiplier = won ? 1.5 : 0;
+          break;
+        case 'odd':
+          won = total % 2 === 1;
+          multiplier = won ? 1.5 : 0;
+          break;
+        case 'double':
+          won = [2, 4, 6, 8, 10, 12].includes(total);
+          multiplier = won ? 4 : 0;
+          break;
+      }
+
+      const winnings = Math.floor(betAmount * multiplier);
+
+      if (won) {
+        app.addPoints(winnings);
+        app.recordGame('Dice Roll', winnings - betAmount);
+        resultDiv.className = 'result show win';
+        resultDiv.textContent = `🎉 You won! ${winnings} points!`;
+      } else {
+        app.recordGame('Dice Roll', -betAmount);
+        resultDiv.className = 'result show lose';
+        resultDiv.textContent = `😔 Better luck next time!`;
+      }
+
+      newGameBtn.style.display = 'block';
+    }
+
+    function resetGame() {
+      prediction = 'higher';
+      betAmount = 0;
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+      resultDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      predictionBtns.forEach(b => b.classList.remove('selected'));
+      predictionBtns[0].classList.add('selected');
+
+      betInput.max = Math.max(10, app.user.points);
+    }
+
+    betInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .bingo-game {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+      border: 3px solid var(--primary-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .bingo-card {
+      background: white;
+      border: 3px solid #000;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 300px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .bingo-column {
+      margin-bottom: 5px;
+      display: flex;
+      gap: 3px;
+      font-weight: bold;
+    }
+
+    .bingo-cell {
+      flex: 1;
+      aspect-ratio: 1;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      background: white;
+      color: #000;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .bingo-cell:hover {
+      background: #f0f0f0;
+    }
+
+    .bingo-cell.marked {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .bingo-cell.center {
+      background: #ddd;
+      cursor: default;
+    }
+
+    .bingo-cell.center.marked {
+      background: var(--success-color);
+    }
+
+    .called-numbers {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-color);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .called-numbers h4 {
+      margin-bottom: 10px;
+    }
+
+    .numbers-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .number-ball {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .controls button {
+      padding: 12px 30px;
+      margin: 0 10px;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 1.3rem;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎟️ Bingo</h2>
+
+    <div class="bingo-game">
+      <div id="bettingPhase">
+        <h3>Get Your Bingo Card & Bet</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+        <button id="startBtn" class="btn" style="display: block; margin: 20px auto;">Start Game</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="bingo-card" id="bingoCard"></div>
+
+        <div class="called-numbers">
+          <h4>Called Numbers:</h4>
+          <div class="numbers-display" id="calledNumbers"></div>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="controls">
+          <button id="callBtn" class="btn">Call Number</button>
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Bingo</h3>
+      <div class="card">
+        <h3>Get Your Card</h3>
+        <p>Receive a random 5x5 Bingo card. Numbers range from 1-75. The center square is FREE!</p>
+      </div>
+      <div class="card">
+        <h3>Mark Your Numbers</h3>
+        <p>Click on numbers from the card as they're called. Click cells to mark them.</p>
+      </div>
+      <div class="card">
+        <h3>Get BINGO!</h3>
+        <p>Get 5 in a row (horizontal, vertical, or diagonal) for BINGO and win!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    let card = [];
+    let marked = [];
+    let calledNumbers = [];
+    let allNumbers = Array.from({length: 75}, (_, i) => i + 1);
+    let betAmount = 0;
+    let gameActive = false;
+
+    const startBtn = document.getElementById('startBtn');
+    const callBtn = document.getElementById('callBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betInput = document.getElementById('betAmount');
+    const bingoCard = document.getElementById('bingoCard');
+    const calledDisplay = document.getElementById('calledNumbers');
+    const statusDiv = document.getElementById('status');
+
+    startBtn.addEventListener('click', startGame);
+    callBtn.addEventListener('click', callNumber);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function generateCard() {
+      const columns = ['B', 'I', 'N', 'G', 'O'];
+      card = Array(5).fill(null).map((_, colIdx) => {
+        const range = [
+          Array.from({length: 15}, (_, i) => i * 5 + 1),
+          Array.from({length: 15}, (_, i) => i * 5 + 2),
+          Array.from({length: 15}, (_, i) => i * 5 + 3),
+          Array.from({length: 15}, (_, i) => i * 5 + 4),
+          Array.from({length: 15}, (_, i) => i * 5 + 5),
+        ];
+        return GameUtils.shuffle(range[colIdx]).slice(0, 5);
+      });
+    }
+
+    function displayCard() {
+      const columns = ['B', 'I', 'N', 'G', 'O'];
+      let html = '';
+
+      for (let row = 0; row < 5; row++) {
+        html += '<div class="bingo-column">';
+        for (let col = 0; col < 5; col++) {
+          const isFree = row === 2 && col === 2;
+          const num = isFree ? 'FREE' : card[col][row];
+          const markedIdx = row * 5 + col;
+          const isMarked = marked[markedIdx];
+          
+          html += `<div class="bingo-cell ${isFree ? 'center' : ''} ${isMarked ? 'marked' : ''}" 
+                    onclick="toggleCell(${row}, ${col})" data-row="${row}" data-col="${col}">
+                    ${num}</div>`;
+        }
+        html += '</div>';
+      }
+      bingoCard.innerHTML = html;
+    }
+
+    function toggleCell(row, col) {
+      if (!gameActive || (row === 2 && col === 2)) return;
+      const idx = row * 5 + col;
+      marked[idx] = !marked[idx];
+      displayCard();
+    }
+
+    function startGame() {
+      const bet = parseInt(betInput.value);
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+      if (!app.subtractPoints(bet)) return;
+
+      betAmount = bet;
+      generateCard();
+      marked = Array(25).fill(false);
+      marked[12] = true; // Mark free space
+      calledNumbers = [];
+      gameActive = true;
+      allNumbers = Array.from({length: 75}, (_, i) => i + 1);
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+      statusDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      displayCard();
+    }
+
+    function callNumber() {
+      if (allNumbers.length === 0) {
+        app.showMessage('All numbers called!', 'warning');
+        return;
+      }
+
+      const idx = Math.floor(Math.random() * allNumbers.length);
+      const num = allNumbers[idx];
+      allNumbers.splice(idx, 1);
+      calledNumbers.push(num);
+
+      calledDisplay.innerHTML = calledNumbers.map(n => `<div class="number-ball">${n}</div>`).join('');
+
+      // Auto-mark if on card
+      for (let col = 0; col < 5; col++) {
+        for (let row = 0; row < 5; row++) {
+          if (card[col][row] === num) {
+            marked[row * 5 + col] = true;
+          }
+        }
+      }
+
+      displayCard();
+      checkWin();
+    }
+
+    function checkWin() {
+      // Check rows
+      for (let row = 0; row < 5; row++) {
+        if (Array.from({length: 5}, (_, col) => marked[row * 5 + col]).every(m => m)) {
+          winGame();
+          return;
+        }
+      }
+
+      // Check columns
+      for (let col = 0; col < 5; col++) {
+        if (Array.from({length: 5}, (_, row) => marked[row * 5 + col]).every(m => m)) {
+          winGame();
+          return;
+        }
+      }
+
+      // Check diagonals
+      if ([0, 6, 12, 18, 24].every(idx => marked[idx])) {
+        winGame();
+        return;
+      }
+      if ([4, 8, 12, 16, 20].every(idx => marked[idx])) {
+        winGame();
+        return;
+      }
+    }
+
+    function winGame() {
+      gameActive = false;
+      const winnings = betAmount * 3;
+      app.addPoints(winnings);
+      app.recordGame('Bingo', winnings - betAmount);
+
+      statusDiv.className = 'status show win';
+      statusDiv.textContent = `🎉 BINGO! You won ${winnings} points!`;
+      callBtn.disabled = true;
+      newGameBtn.style.display = 'block';
+    }
+
+    function resetGame() {
+      card = [];
+      marked = [];
+      calledNumbers = [];
+      betAmount = 0;
+      gameActive = false;
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+      callBtn.disabled = false;
+      newGameBtn.style.display = 'none';
+      statusDiv.style.display = 'none';
+
+      betInput.max = Math.max(10, app.user.points);
+    }
+
+    betInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

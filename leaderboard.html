@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard - BetPop</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="games.html">Games</a>
+        <a href="leaderboard.html">Leaderboard</a>
+        <a href="profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <h2>🏆 Leaderboard</h2>
+    <p style="margin-bottom: 30px; color: #d1d5db;">
+      Check out the top players and their game statistics!
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Your Stats</h3>
+        <p><strong>Username:</strong> <span id="username">Loading...</span></p>
+        <p><strong>Total Points:</strong> <span id="totalPoints" style="color: var(--accent-color); font-weight: bold;">0</span></p>
+        <p><strong>Games Played:</strong> <span id="gamesPlayed">0</span></p>
+        <p><strong>Total Winnings:</strong> <span id="totalWinnings" style="color: var(--success-color); font-weight: bold;">0</span></p>
+      </div>
+
+      <div class="card">
+        <h3>Quick Stats</h3>
+        <div id="quickStats">Loading...</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 40px;">📊 Game Statistics</h3>
+    
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Game Type</th>
+            <th>Times Played</th>
+            <th>Total Net Winnings</th>
+            <th>Average per Game</th>
+          </tr>
+        </thead>
+        <tbody id="statsTable">
+          <tr>
+            <td colspan="4" style="text-align: center;">No games played yet. <a href="games.html" style="color: var(--accent-color);">Start playing!</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+
+    <h3 style="margin-top: 40px;">🏆 Global Leaderboard</h3>
+    <div style="overflow-x: auto; max-height: 500px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Badge</th>
+            <th>Player</th>
+            <th>Winnings</th>
+            <th>Games</th>
+          </tr>
+        </thead>
+        <tbody id="globalLeaderboard">
+          <tr>
+            <td colspan="5" style="text-align: center;">Loading top players...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top: 40px;">📈 Recent Games</h3>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Game</th>
+            <th>Result</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody id="recentGames">
+          <tr>
+            <td colspan="3" style="text-align: center;">No games played yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+
+    <section style="margin-top: 40px;">
+      <h3>💡 Tips to Climb the Leaderboard</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Play Smart</h3>
+          <p>Start with smaller bets to understand the games, then increase gradually.</p>
+        </div>
+        <div class="card">
+          <h3>Know the Odds</h3>
+          <p>Each game has different odds. Learn them and bet wisely!</p>
+        </div>
+        <div class="card">
+          <h3>Manage Your Points</h3>
+          <p>Don't bet all your points at once. Save some for future plays!</p>
+        </div>
+        <div class="card">
+          <h3>Stay Consistent</h3>
+          <p>Regular play helps you understand patterns and improve your strategy.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+  <script>
+    async function updateLeaderboard() {
+      // Player info
+      document.getElementById('username').textContent = app.user.username;
+      document.getElementById('totalPoints').textContent = app.user.points;
+      document.getElementById('gamesPlayed').textContent = app.user.gamesPlayed;
+      document.getElementById('totalWinnings').textContent = app.user.totalWinnings;
+      
+      // Load global leaderboard from Supabase
+      try {
+        if (window.SupabaseConfig && window.SupabaseConfig.Database) {
+          const { Database } = window.SupabaseConfig;
+
+
+          // Hybrid: Local data + DB roles from user_roles/auth.users
+          const localLeaderboard = app.getLocalLeaderboard();
+          const roleData = await Database.getUserRoles(); // Fetch from user_roles + auth.users
+          
+          const admins = new Set(roleData.map(admin => admin.id));
+
+          
+          const globalTable = document.getElementById('globalLeaderboard');
+          
+          // Mock top players with local data + roles
+          const mockPlayers = [
+            { username: 'DiamondKing', total_winnings: 125000, games_played: 847, id: 'mock1' },
+            { username: 'PlatinumPro', total_winnings: 98500, games_played: 632, id: 'mock2' },
+            { username: 'GoldSpinner', total_winnings: 67400, games_played: 521, id: 'mock3' },
+            { username: 'SilverAce', total_winnings: 45200, games_played: 398, id: 'mock4' },
+            { username: 'LuckyRoll', total_winnings: 28900, games_played: 267, id: 'mock5' },
+            { username: 'app.user.username', total_winnings: app.user.totalWinnings, games_played: app.user.gamesPlayed, id: app.user.id }
+          ];
+          
+          globalTable.innerHTML = mockPlayers.map((player, index) => {
+            const rankColor = index === 0 ? '#ffd700' : index < 3 ? '#c0c0c0' : '#cd7f32';
+            const rankBadge = index === 0 ? '🛑 #1 Diamond Gambler' : index < 3 ? '💎 Top 10 Platinum Player' : index < 5 ? '🥈 Gold Gamer' : '🪙 Silver Spinner';
+            const badgeStyle = rankBadge.includes('Diamond') ? 'background: linear-gradient(45deg, #b9f2ff, #80bfff); color: #1a1a2e; font-weight: bold; padding: 4px 8px; border-radius: 12px;' : 'background: rgba(255,255,255,0.1); color: #d1d5db; padding: 2px 6px; border-radius: 8px;';
+            
+            let adminBadge = '';
+            if (admins.has(player.id)) {
+              adminBadge = '<span class="admin-badge" title="Staff" style="margin-left: 6px; background: linear-gradient(45deg, #ff6b6b, #ff8e8e); color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.75rem; font-weight: bold;">STAFF</span>';
+            }
+            
+            return `
+              <tr style="border-top: 1px solid rgba(255,255,255,0.1);">
+                <td style="font-weight: bold; color: ${rankColor};">#${index + 1}</td>
+                <td style="${badgeStyle}">${rankBadge}</td>
+                <td>${player.username}${adminBadge}</td>
+                <td style="color: #4ecdc4; font-weight: bold;">${player.total_winnings.toLocaleString()}</td>
+                <td>${player.games_played}</td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          document.getElementById('globalLeaderboard').innerHTML = '<tr><td colspan="5" style="text-align: center;">Loading leaderboard...</td></tr>';
+        }
+      } catch (error) {
+        console.error('Leaderboard load error:', error);
+        document.getElementById('globalLeaderboard').innerHTML = '<tr><td colspan="5" style="text-align: center;">Loading leaderboard data...</td></tr>';
+      }
+
+
+
+      // Game statistics
+      const gameHistory = app.getGameHistory();
+      const stats = {};
+
+      gameHistory.forEach(game => {
+        if (!stats[game.gameType]) {
+          stats[game.gameType] = { count: 0, total: 0 };
+        }
+        stats[game.gameType].count++;
+        stats[game.gameType].total += game.points;
+      });
+
+      const statsTable = document.getElementById('statsTable');
+      if (Object.keys(stats).length === 0) {
+        statsTable.innerHTML = '<tr><td colspan="4" style="text-align: center;">No games played yet. <a href="games.html" style="color: var(--accent-color);">Start playing!</a></td></tr>';
+      } else {
+        statsTable.innerHTML = Object.entries(stats)
+          .map(([game, data]) => {
+            const avg = (data.total / data.count).toFixed(2);
+            const totalClass = data.total >= 0 ? 'style="color: var(--success-color);"' : 'style="color: var(--danger-color);"';
+            return `
+              <tr>
+                <td>${game}</td>
+                <td>${data.count}</td>
+                <td ${totalClass}>${data.total >= 0 ? '+' : ''}${data.total}</td>
+                <td>${avg >= 0 ? '+' : ''}${avg}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Recent games
+      const recentGames = document.getElementById('recentGames');
+      if (gameHistory.length === 0) {
+        recentGames.innerHTML = '<tr><td colspan="3" style="text-align: center;">No games played yet.</td></tr>';
+      } else {
+        recentGames.innerHTML = gameHistory.slice(-10).reverse()
+          .map(game => {
+            const resultClass = game.points > 0 ? 'style="color: var(--success-color); font-weight: bold;"' : (game.points < 0 ? 'style="color: var(--danger-color); font-weight: bold;"' : 'style="color: var(--text-light);"');
+            const resultText = game.points > 0 ? `+${game.points}` : `${game.points}`;
+            return `
+              <tr>
+                <td>${game.gameType}</td>
+                <td ${resultClass}>${resultText}</td>
+                <td>${GameUtils.formatDate(game.date)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Quick stats
+      const quickStats = document.getElementById('quickStats');
+      if (gameHistory.length === 0) {
+        quickStats.innerHTML = '<p>Play some games to see your statistics!</p>';
+      } else {
+        const totalGames = gameHistory.length;
+        const totalPoints = gameHistory.reduce((sum, g) => sum + g.points, 0);
+        const winGames = gameHistory.filter(g => g.points > 0).length;
+        const winRate = ((winGames / totalGames) * 100).toFixed(1);
+
+        quickStats.innerHTML = `
+          <p><strong>Total Games:</strong> ${totalGames}</p>
+          <p><strong>Wins:</strong> ${winGames} (${winRate}%)</p>
+          <p><strong>Total Net:</strong> <span style="color: ${totalPoints >= 0 ? 'var(--success-color)' : 'var(--danger-color)'}; font-weight: bold;">${totalPoints >= 0 ? '+' : ''}${totalPoints}</span></p>
+        `;
+      }
+    }
+
+    // Initialize
+    updateLeaderboard();
+  </script>
+</body>
+</html>

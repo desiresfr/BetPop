@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roulette - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .roulette-container {
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.7), rgba(139, 92, 246, 0.2));
+      border: 3px solid var(--primary-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .wheel-section {
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .wheel {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 5px solid var(--accent-color);
+      margin: 0 auto 30px;
+      background: conic-gradient(
+        red 0deg 18deg,
+        black 18deg 36deg,
+        red 36deg 54deg,
+        black 54deg 72deg,
+        red 72deg 90deg,
+        black 90deg 108deg,
+        red 108deg 126deg,
+        black 126deg 144deg,
+        red 144deg 162deg,
+        black 162deg 180deg,
+        red 180deg 198deg,
+        black 198deg 216deg,
+        red 216deg 234deg,
+        black 234deg 252deg,
+        red 252deg 270deg,
+        black 270deg 288deg,
+        red 288deg 306deg,
+        black 306deg 324deg,
+        red 324deg 342deg,
+        black 342deg 360deg
+      );
+      position: relative;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.5), inset 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .wheel.spinning {
+      animation: spinWheel 3s linear infinite;
+    }
+
+    @keyframes spinWheel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 20px solid var(--accent-color);
+      z-index: 10;
+    }
+
+    .betting-section {
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      padding: 30px;
+      border-radius: 10px;
+      margin: 30px 0;
+    }
+
+    .bet-types {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .bet-type {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-color);
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .bet-type:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--accent-color);
+    }
+
+    .bet-type.selected {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+
+    .bet-type-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .bet-type-odds {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .bet-input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .result {
+      background: rgba(139, 92, 246, 0.2);
+      border: 2px solid var(--primary-color);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: center;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+
+    .result-number {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 10px 0;
+      color: var(--accent-color);
+    }
+
+    .result.win {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success-color);
+      color: var(--success-color);
+    }
+
+    .result.lose {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger-color);
+      color: var(--danger-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎡 Roulette</h2>
+
+    <div class="roulette-container">
+      <div class="wheel-section">
+        <div class="wheel" id="wheel">
+          <div class="wheel-pointer"></div>
+        </div>
+        <div id="result" class="result"></div>
+      </div>
+
+      <div class="betting-section">
+        <h3>Place Your Bet</h3>
+
+        <div class="bet-input-group">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+
+        <h4>Select Bet Type:</h4>
+        <div class="bet-types">
+          <div class="bet-type selected" data-bet-type="red">
+            <div class="bet-type-title">🔴 Red</div>
+            <div class="bet-type-odds">1:1 Payout</div>
+          </div>
+          <div class="bet-type" data-bet-type="black">
+            <div class="bet-type-title">⚫ Black</div>
+            <div class="bet-type-odds">1:1 Payout</div>
+          </div>
+          <div class="bet-type" data-bet-type="even">
+            <div class="bet-type-title">Even Numbers</div>
+            <div class="bet-type-odds">1:1 Payout</div>
+          </div>
+          <div class="bet-type" data-bet-type="odd">
+            <div class="bet-type-title">Odd Numbers</div>
+            <div class="bet-type-odds">1:1 Payout</div>
+          </div>
+          <div class="bet-type" data-bet-type="number">
+            <div class="bet-type-title">🎯 Specific Number</div>
+            <div class="bet-type-odds">35:1 Payout</div>
+          </div>
+          <div class="bet-type" data-bet-type="low">
+            <div class="bet-type-title">1-18</div>
+            <div class="bet-type-odds">1:1 Payout</div>
+          </div>
+        </div>
+
+        <div id="numberInput" style="display: none; margin-top: 15px;">
+          <label for="selectedNumber">Select Number (0-36):</label>
+          <input type="number" id="selectedNumber" min="0" max="36" value="17">
+        </div>
+
+        <div class="controls">
+          <button id="spinBtn" class="btn" style="padding: 15px 40px; font-size: 1.2rem;">🎯 SPIN!</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 Roulette Rules</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>How to Play</h3>
+          <p>Select your bet type and amount, then spin the wheel! The wheel will land on a number between 0-36.</p>
+        </div>
+        <div class="card">
+          <h3>Winning Positions</h3>
+          <p><strong>Red/Black:</strong> The number is red or black</p>
+          <p><strong>Even/Odd:</strong> The number is even or odd</p>
+          <p><strong>1-18/19-36:</strong> The number is in that range</p>
+        </div>
+        <div class="card">
+          <h3>Specific Number</h3>
+          <p>Pick a number from 0-36. If the wheel lands on your number, you win 35 times your bet!</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 40px;">
+      <h3>🎯 Payout Table</h3>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Bet Type</th>
+              <th>Odds</th>
+              <th>Payout per Point</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Red or Black</td>
+              <td>1 to 1</td>
+              <td>2x your bet</td>
+            </tr>
+            <tr>
+              <td>Even or Odd</td>
+              <td>1 to 1</td>
+              <td>2x your bet</td>
+            </tr>
+            <tr>
+              <td>1-18 or 19-36</td>
+              <td>1 to 1</td>
+              <td>2x your bet</td>
+            </tr>
+            <tr>
+              <td>Specific Number</td>
+              <td>35 to 1</td>
+              <td>36x your bet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+<script src="../assets/js/supabase.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    // Roulette wheel numbers: 0 is green, 1-36 alternate red/black
+    const RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+    const BLACK_NUMBERS = [2, 4, 6, 8, 10, 11, 13, 15, 17, 20, 22, 24, 26, 28, 29, 31, 33, 35];
+
+    let currentBet = {};
+    let gameInProgress = false;
+
+    const spinBtn = document.getElementById('spinBtn');
+    const betAmountInput = document.getElementById('betAmount');
+    const betTypeButtons = document.querySelectorAll('.bet-type');
+    const wheel = document.getElementById('wheel');
+    const resultDiv = document.getElementById('result');
+    const numberInput = document.getElementById('numberInput');
+    const selectedNumberInput = document.getElementById('selectedNumber');
+
+    // Bet type selection
+    betTypeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        betTypeButtons.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        
+        if (btn.dataset.betType === 'number') {
+          numberInput.style.display = 'block';
+        } else {
+          numberInput.style.display = 'none';
+        }
+      });
+    });
+
+    spinBtn.addEventListener('click', spin);
+
+    function spin() {
+      if (gameInProgress) return;
+
+      const bet = parseInt(betAmountInput.value);
+      const selectedType = document.querySelector('.bet-type.selected').dataset.betType;
+
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+
+      if (!app.subtractPoints(bet)) return;
+
+      currentBet = {
+        amount: bet,
+        type: selectedType,
+        number: selectedType === 'number' ? parseInt(selectedNumberInput.value) : null
+      };
+
+      gameInProgress = true;
+      spinBtn.disabled = true;
+      wheel.classList.add('spinning');
+
+      // Generate random rotation and result
+      const spins = 5 + Math.random() * 5; // 5-10 full rotations
+      const randomDeg = Math.random() * 360;
+      const totalRotation = spins * 360 + randomDeg;
+
+      wheel.style.transition = 'transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      wheel.style.transform = `rotate(${totalRotation}deg)`;
+
+      setTimeout(() => {
+        wheel.classList.remove('spinning');
+        const wheelNumber = Math.floor((360 - (totalRotation % 360)) / 10);
+        const winningNumber = wheelNumber === 36 ? 0 : wheelNumber;
+        
+        checkResult(winningNumber);
+        gameInProgress = false;
+        spinBtn.disabled = false;
+      }, 3000);
+    }
+
+    function getNumberColor(num) {
+      if (num === 0) return 'green';
+      return RED_NUMBERS.includes(num) ? 'red' : 'black';
+    }
+
+    function checkResult(winningNumber) {
+      const color = getNumberColor(winningNumber);
+      const isEven = winningNumber % 2 === 0 && winningNumber !== 0;
+      const isOdd = winningNumber % 2 === 1;
+      const isLow = winningNumber >= 1 && winningNumber <= 18;
+      const isHigh = winningNumber >= 19 && winningNumber <= 36;
+
+      let won = false;
+      let winnings = 0;
+
+      if (currentBet.type === 'red' && color === 'red') {
+        won = true;
+        winnings = currentBet.amount * 2;
+      } else if (currentBet.type === 'black' && color === 'black') {
+        won = true;
+        winnings = currentBet.amount * 2;
+      } else if (currentBet.type === 'even' && isEven) {
+        won = true;
+        winnings = currentBet.amount * 2;
+      } else if (currentBet.type === 'odd' && isOdd) {
+        won = true;
+        winnings = currentBet.amount * 2;
+      } else if (currentBet.type === 'low' && isLow) {
+        won = true;
+        winnings = currentBet.amount * 2;
+      } else if (currentBet.type === 'number' && winningNumber === currentBet.number) {
+        won = true;
+        winnings = currentBet.amount * 36;
+      }
+
+      displayResult(winningNumber, won, winnings);
+    }
+
+    function displayResult(winningNumber, won, winnings) {
+      const colorEmoji = winningNumber === 0 ? '🟢' : (RED_NUMBERS.includes(winningNumber) ? '🔴' : '⚫');
+      
+      resultDiv.innerHTML = `
+        <div class="result-number">${colorEmoji} ${winningNumber}</div>
+      `;
+
+      if (won) {
+        app.addPoints(winnings);
+        app.recordGame('Roulette', winnings - currentBet.amount);
+        resultDiv.innerHTML += `<p>🎉 You won ${winnings} points!</p>`;
+        resultDiv.className = 'result show win';
+      } else {
+        app.recordGame('Roulette', -currentBet.amount);
+        resultDiv.innerHTML += `<p>😔 Better luck next time!</p>`;
+        resultDiv.className = 'result show lose';
+      }
+
+      resultDiv.style.display = 'block';
+
+      setTimeout(() => {
+        resultDiv.classList.remove('show');
+      }, 5000);
+    }
+
+    // Initialize
+    betAmountInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

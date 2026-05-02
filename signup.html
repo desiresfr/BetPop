@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - BetPop</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      backdrop-filter: blur(10px);
+    }
+
+    .auth-card h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #4ecdc4;
+      font-size: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #d1d5db;
+      font-weight: 500;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #4ecdc4;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+      border: none;
+      border-radius: 8px;
+      color: #1a1a2e;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .btn-submit:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .auth-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #d1d5db;
+    }
+
+    .auth-link a {
+      color: #4ecdc4;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .auth-link a:hover {
+      text-decoration: underline;
+    }
+
+    .error-message {
+      background: rgba(255, 59, 48, 0.2);
+      border: 1px solid #ff3b30;
+      color: #ff9500;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .success-message {
+      background: rgba(76, 205, 196, 0.2);
+      border: 1px solid #4ecdc4;
+      color: #4ecdc4;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .loading {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1>🎰 Join BetPop</h1>
+      
+      <div id="errorMessage" class="error-message"></div>
+      <div id="successMessage" class="success-message"></div>
+
+      <form id="signupForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Choose your username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="your@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="At least 8 characters" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm password" minlength="8" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Create Account</button>
+      </form>
+
+      <div class="auth-link">
+        Already have an account? <a href="login.html">Login here</a>
+      </div>
+
+      <div class="auth-link">
+        <a href="index.html">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="debug-panel" style="position: fixed; bottom: 10px; right: 10px; background: #1a1a2e; color: #4ecdc4; padding: 10px 15px; border-radius: 8px; font-family: monospace; font-size: 12px; max-width: 300px; max-height: 200px; overflow-y: auto; border: 2px solid #4ecdc4; z-index: 10000; display: none;">
+    Loading...
+  </div>
+
+  <script src="assets/js/supabase.js"></script>
+  <script>
+    const form = document.getElementById('signupForm');
+    const errorMsg = document.getElementById('errorMessage');
+    const successMsg = document.getElementById('successMessage');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      errorMsg.style.display = 'none';
+      successMsg.style.display = 'none';
+
+      // Validate passwords match
+      if (password !== confirmPassword) {
+        errorMsg.textContent = '❌ Passwords do not match!';
+        errorMsg.style.display = 'block';
+        return;
+      }
+
+      // Validate username length
+      if (username.length < 3) {
+        errorMsg.textContent = '❌ Username must be at least 3 characters!';
+        errorMsg.style.display = 'block';
+        return;
+      }
+
+      // Disable submit button
+      const submitBtn = form.querySelector('.btn-submit');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('loading');
+      submitBtn.textContent = 'Creating Account...';
+
+      try {
+        // Sign up with Supabase
+        if (!window.SupabaseConfig || !window.SupabaseConfig.Auth) {
+          throw new Error('Supabase not initialized. Please try again.');
+        }
+        const { Auth } = window.SupabaseConfig;
+        const result = await Auth.signup(email, password, username);
+
+        if (result.user) {
+          successMsg.textContent = '✅ Account created! Please check your email to verify.';
+          successMsg.style.display = 'block';
+          
+          setTimeout(() => {
+            window.location.href = 'login.html';
+          }, 3000);
+        }
+      } catch (error) {
+        console.error('Signup error:', error);
+        errorMsg.textContent = `❌ ${error.message}`;
+        errorMsg.style.display = 'block';
+        
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+        submitBtn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

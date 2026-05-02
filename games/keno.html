@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keno - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .keno-game {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+      border: 3px solid var(--primary-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .keno-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 10px;
+      margin: 30px 0;
+    }
+
+    .keno-number {
+      width: 50px;
+      height: 50px;
+      border: 2px solid var(--primary-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .keno-number:hover {
+      background: rgba(139, 92, 246, 0.3);
+      transform: scale(1.1);
+    }
+
+    .keno-number.selected {
+      background: var(--accent-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+
+    .keno-number.matched {
+      background: var(--success-color);
+      color: white;
+      border-color: var(--success-color);
+    }
+
+    .keno-number.missed {
+      background: var(--danger-color);
+      color: white;
+      border-color: var(--danger-color);
+      opacity: 0.5;
+    }
+
+    .controls {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .controls button {
+      padding: 12px 30px;
+      margin: 0 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      margin: 5px 0;
+    }
+
+    .result {
+      text-align: center;
+      font-size: 1.3rem;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+
+    .result.lose {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      border: 2px solid var(--danger-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎯 Keno</h2>
+
+    <div class="keno-game">
+      <div id="bettingPhase">
+        <h3>Select Numbers & Bet</h3>
+        <p style="color: var(--text-light); margin-bottom: 20px;">Pick 1-10 numbers from the grid below</p>
+        
+        <div class="keno-grid" id="numberGrid"></div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 30px 0;" >
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Numbers Selected</div>
+            <div class="stat-value" id="selectedCount">0</div>
+          </div>
+        </div>
+
+        <button id="drawBtn" class="btn" style="display: block; margin: 20px auto;">Draw Numbers</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <h3>Drawing Numbers...</h3>
+        <div class="keno-grid" id="gameGrid"></div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Matched</div>
+            <div class="stat-value" id="matchedCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Total Selected</div>
+            <div class="stat-value" id="totalSelected">0</div>
+          </div>
+          <div class="stat-box">
+            <div style="color: var(--text-light); font-size: 0.9rem;">Winnings</div>
+            <div class="stat-value" id="winnings" style="color: var(--success-color);">0</div>
+          </div>
+        </div>
+
+        <div id="result" class="result"></div>
+
+        <div class="controls">
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Keno</h3>
+      <div class="card">
+        <h3>1. Select Numbers</h3>
+        <p>Pick between 1 and 10 numbers from the 80-number grid (1-80).</p>
+      </div>
+      <div class="card">
+        <h3>2. Place Your Bet</h3>
+        <p>Decide how much you want to wager on your selection.</p>
+      </div>
+      <div class="card">
+        <h3>3. Draw & Win</h3>
+        <p>20 numbers are drawn. The more numbers you match, the more you win! Higher matches = bigger payouts.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    let selectedNumbers = [];
+    let drawnNumbers = [];
+    let betAmount = 0;
+    let gameActive = false;
+
+    const drawBtn = document.getElementById('drawBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betInput = document.getElementById('betAmount');
+    const numberGrid = document.getElementById('numberGrid');
+    const gameGrid = document.getElementById('gameGrid');
+    const selectedCountDisplay = document.getElementById('selectedCount');
+    const matchedCountDisplay = document.getElementById('matchedCount');
+    const winningsDisplay = document.getElementById('winnings');
+    const resultDiv = document.getElementById('result');
+
+    // Initialize grid
+    for (let i = 1; i <= 80; i++) {
+      const div = document.createElement('div');
+      div.className = 'keno-number';
+      div.textContent = i;
+      div.onclick = () => toggleNumber(i);
+      numberGrid.appendChild(div);
+    }
+
+    drawBtn.addEventListener('click', startGame);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function toggleNumber(num) {
+      if (!gameActive) {
+        if (selectedNumbers.includes(num)) {
+          selectedNumbers = selectedNumbers.filter(n => n !== num);
+        } else if (selectedNumbers.length < 10) {
+          selectedNumbers.push(num);
+        }
+        updateSelection();
+      }
+    }
+
+    function updateSelection() {
+      selectedCountDisplay.textContent = selectedNumbers.length;
+      const numberElements = document.querySelectorAll('#numberGrid .keno-number');
+      numberElements.forEach(el => {
+        const num = parseInt(el.textContent);
+        if (selectedNumbers.includes(num)) {
+          el.classList.add('selected');
+        } else {
+          el.classList.remove('selected');
+        }
+      });
+    }
+
+    function startGame() {
+      if (selectedNumbers.length === 0) {
+        app.showMessage('Select at least one number!', 'warning');
+        return;
+      }
+
+      const bet = parseInt(betInput.value);
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+
+      if (!app.subtractPoints(bet)) return;
+
+      betAmount = bet;
+      gameActive = true;
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+
+      // Display selected numbers in game grid
+      for (let i = 1; i <= 80; i++) {
+        const div = document.createElement('div');
+        div.className = 'keno-number';
+        div.textContent = i;
+        gameGrid.appendChild(div);
+      }
+
+      drawWinningNumbers();
+    }
+
+    function drawWinningNumbers() {
+      drawnNumbers = [];
+      const availableNumbers = Array.from({length: 80}, (_, i) => i + 1);
+
+      for (let i = 0; i < 20; i++) {
+        const idx = Math.floor(Math.random() * availableNumbers.length);
+        drawnNumbers.push(availableNumbers[idx]);
+        availableNumbers.splice(idx, 1);
+
+        setTimeout(() => {
+          updateGameGrid();
+        }, (i + 1) * 200);
+      }
+
+      setTimeout(() => {
+        evaluateGame();
+      }, 20 * 200 + 500);
+    }
+
+    function updateGameGrid() {
+      const gameNumbers = document.querySelectorAll('#gameGrid .keno-number');
+      gameNumbers.forEach(el => {
+        const num = parseInt(el.textContent);
+        if (drawnNumbers.includes(num)) {
+          if (selectedNumbers.includes(num)) {
+            el.classList.add('matched');
+          } else {
+            el.classList.remove('selected');
+            el.classList.add('missed');
+          }
+        }
+      });
+
+      const matchedCount = selectedNumbers.filter(n => drawnNumbers.includes(n)).length;
+      matchedCountDisplay.textContent = matchedCount;
+    }
+
+    function evaluateGame() {
+      const matchedCount = selectedNumbers.filter(n => drawnNumbers.includes(n)).length;
+      const totalSelected = selectedNumbers.length;
+
+      const payoutTable = {
+        '1,1': 2,
+        '2,2': 4,
+        '3,3': 8,
+        '4,4': 15,
+        '5,5': 50,
+        '6,6': 100,
+        '7,7': 200,
+        '8,8': 500,
+        '9,9': 1000,
+        '10,10': 2000,
+        '3,2': 0.5,
+        '4,2': 0.5,
+        '4,3': 1,
+        '5,4': 2,
+        '6,5': 5,
+      };
+
+      const key = `${matchedCount},${totalSelected}`;
+      const multiplier = payoutTable[key] || 0;
+      const winnings = Math.floor(betAmount * multiplier);
+
+      winningsDisplay.textContent = winnings;
+
+      if (matchedCount >= 3) {
+        app.addPoints(winnings);
+        app.recordGame('Keno', winnings - betAmount);
+        resultDiv.className = 'result show win';
+        resultDiv.textContent = `🎉 You matched ${matchedCount}/${totalSelected}! Won ${winnings} points!`;
+      } else {
+        app.recordGame('Keno', -betAmount);
+        resultDiv.className = 'result show lose';
+        resultDiv.textContent = `😔 You matched ${matchedCount}/${totalSelected}. No reward.`;
+      }
+
+      newGameBtn.style.display = 'block';
+    }
+
+    function resetGame() {
+      selectedNumbers = [];
+      drawnNumbers = [];
+      betAmount = 0;
+      gameActive = false;
+
+      numberGrid.innerHTML = '';
+      gameGrid.innerHTML = '';
+      resultDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+
+      for (let i = 1; i <= 80; i++) {
+        const div = document.createElement('div');
+        div.className = 'keno-number';
+        div.textContent = i;
+        div.onclick = () => toggleNumber(i);
+        numberGrid.appendChild(div);
+      }
+
+      selectedCountDisplay.textContent = '0';
+      betInput.max = Math.max(10, app.user.points);
+    }
+
+    betInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

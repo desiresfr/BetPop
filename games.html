@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games - BetPop</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="games.html">Games</a>
+        <a href="leaderboard.html">Leaderboard</a>
+        <a href="profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <h2>🎮 All Games</h2>
+    <p style="margin-bottom: 40px; color: #d1d5db;">Select a game to start playing</p>
+
+    <!-- Classic Games -->
+    <h3 style="margin: 40px 0 20px 0; color: var(--primary-color);">🎰 Classic Casino Games</h3>
+    <div class="grid">
+      <div class="game-card" onclick="window.location.href='games/slots.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎰</div>
+        <h3>Slots</h3>
+        <p>Classic slot machine game. Spin the reels and match symbols to win!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Slots</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/blackjack.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🃏</div>
+        <h3>Blackjack</h3>
+        <p>Beat the dealer by getting 21 or a higher hand without going over!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Blackjack</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/roulette.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎡</div>
+        <h3>Roulette</h3>
+        <p>Spin the wheel and bet on numbers, colors, or ranges. High risk, high reward!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Roulette</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/baccarat.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🏦</div>
+        <h3>Baccarat</h3>
+        <p>Guess if the Player or Banker gets closer to 9, or if they'll tie!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Baccarat</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/craps.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎲</div>
+        <h3>Craps</h3>
+        <p>Roll the dice! Win on natural rolls or match your point to win big!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Craps</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/dice-roll.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎯</div>
+        <h3>Dice Roll</h3>
+        <p>Predict the dice total: higher/lower, even/odd, or a double!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Dice Roll</button>
+        </div>
+      </div>
+    </div>
+
+<!-- Card & Board Games -->
+    <h3 style="margin: 40px 0 20px 0; color: var(--primary-color);">🃏 Card & Board Games</h3>
+    <div class="grid">
+      <div class="game-card" onclick="window.location.href='games/video-poker.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎴</div>
+        <h3>Video Poker</h3>
+        <p>Get poker hands to win! Draw cards and aim for straights and flushes!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Video Poker</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/keno.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎯</div>
+        <h3>Keno</h3>
+        <p>Pick numbers and cross them off as they're called. Match for big wins!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Keno</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/bingo.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">🎟️</div>
+        <h3>Bingo</h3>
+        <p>Get 5 in a row to win! Play classic bingo at your own pace.</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Bingo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Special Games -->
+    <h3 style="margin: 40px 0 20px 0; color: var(--primary-color);">🎯 Special Games</h3>
+    <div class="grid">
+      <div class="game-card" onclick="window.location.href='games/crash.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">📈</div>
+        <h3>Crash</h3>
+        <p>Watch the multiplier climb and cash out before it crashes!</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Crash</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/duels.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">⚔️</div>
+        <h3>Duels</h3>
+        <p>Challenge opponents in dice duels! Roll higher to double your bet.</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 10 points</p>
+          <button class="btn">Play Duels</button>
+        </div>
+      </div>
+
+      <div class="game-card" onclick="window.location.href='games/crates.html'">
+        <div style="font-size: 4rem; margin-bottom: 15px;">📦</div>
+        <h3>Crates</h3>
+        <p>Open mystery crates! Discover random rewards from each crate.</p>
+        <div style="margin-top: 20px;">
+          <p style="font-size: 0.9rem; margin-bottom: 15px;">Min bet: 50 points</p>
+          <button class="btn">Play Crates</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

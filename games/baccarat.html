@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baccarat - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .game-board {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+      border: 3px solid var(--success-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .player-section {
+      margin: 30px 0;
+      padding: 20px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      border-radius: 10px;
+    }
+
+    .cards-row {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      width: 70px;
+      height: 100px;
+      background: white;
+      border: 2px solid #000;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #000;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .total-box {
+      text-align: center;
+      margin: 10px 0;
+      font-size: 1.2rem;
+      color: var(--accent-color);
+      font-weight: bold;
+    }
+
+    .betting-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .bet-option {
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .bet-option:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--accent-color);
+    }
+
+    .bet-option.selected {
+      background: var(--primary-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+
+    .bet-option-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .bet-option-odds {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .status {
+      text-align: center;
+      font-size: 1.2rem;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.win {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success-color);
+      border: 2px solid var(--success-color);
+    }
+
+    .status.lose {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      border: 2px solid var(--danger-color);
+    }
+
+    .status.tie {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning-color);
+      border: 2px solid var(--warning-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>🎰 Baccarat</h2>
+
+    <div class="game-board">
+      <div id="bettingPhase">
+        <h3>Place Your Bet</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+          <div>
+            <label for="betAmount">Bet Amount (min 10):</label>
+            <input type="number" id="betAmount" min="10" max="500" step="10" value="50">
+          </div>
+          <div>
+            <label>Your Points:</label>
+            <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+              <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+            </div>
+          </div>
+        </div>
+
+        <h4>Choose Your Bet:</h4>
+        <div class="betting-options">
+          <div class="bet-option selected" data-bet="player">
+            <div class="bet-option-title">👤 Player</div>
+            <div class="bet-option-odds">1:1 Payout</div>
+          </div>
+          <div class="bet-option" data-bet="banker">
+            <div class="bet-option-title">🏦 Banker</div>
+            <div class="bet-option-odds">0.95:1 Payout</div>
+          </div>
+          <div class="bet-option" data-bet="tie">
+            <div class="bet-option-title">🤝 Tie</div>
+            <div class="bet-option-odds">8:1 Payout</div>
+          </div>
+        </div>
+
+        <button id="dealBtn" class="btn" style="display: block; margin: 20px auto;">Deal Cards</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <div class="player-section">
+          <h3>👤 Player's Hand</h3>
+          <div class="cards-row" id="playerCards"></div>
+          <div class="total-box">Total: <span id="playerTotal">0</span></div>
+        </div>
+
+        <div class="player-section">
+          <h3>🏦 Banker's Hand</h3>
+          <div class="cards-row" id="bankerCards"></div>
+          <div class="total-box">Total: <span id="bankerTotal">0</span></div>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div style="text-align: center;">
+          <button id="newGameBtn" class="btn" style="display: none;">New Game</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Baccarat</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>The Objective</h3>
+          <p>Guess whether the Player or Banker's hand will get closer to 9, or if they'll tie.</p>
+        </div>
+        <div class="card">
+          <h3>Card Values</h3>
+          <p>Aces = 1, 2-9 = Face value, 10/K/Q/J = 0</p>
+        </div>
+        <div class="card">
+          <h3>Payouts</h3>
+          <p>Player Win: 1:1 | Banker Win: 0.95:1 | Tie: 8:1</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+    let deck = [];
+    let playerHand = [];
+    let bankerHand = [];
+    let currentBet = '';
+    let currentBetAmount = 0;
+    let gameActive = false;
+
+    const dealBtn = document.getElementById('dealBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const betAmountInput = document.getElementById('betAmount');
+    const betOptions = document.querySelectorAll('.bet-option');
+    const bettingPhase = document.getElementById('bettingPhase');
+    const gamePhase = document.getElementById('gamePhase');
+    const statusDiv = document.getElementById('status');
+
+    dealBtn.addEventListener('click', startGame);
+    newGameBtn.addEventListener('click', resetGame);
+
+    betOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        betOptions.forEach(b => b.classList.remove('selected'));
+        option.classList.add('selected');
+        currentBet = option.dataset.bet;
+      });
+    });
+
+    function createDeck() {
+      deck = [];
+      for (let suit of SUITS) {
+        for (let rank of RANKS) {
+          deck.push(rank + suit);
+        }
+      }
+      deck = GameUtils.shuffle(deck);
+    }
+
+    function getCardValue(card) {
+      const rank = card.slice(0, -1);
+      if (rank === 'A') return 1;
+      if (['J', 'Q', 'K'].includes(rank)) return 0;
+      if (rank === '10') return 0;
+      return parseInt(rank);
+    }
+
+    function calculateHand(hand) {
+      let value = hand.reduce((sum, card) => sum + getCardValue(card), 0);
+      return value % 10;
+    }
+
+    function drawCard() {
+      if (deck.length < 10) createDeck();
+      return deck.pop();
+    }
+
+    function displayCards(hand, elementId) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = hand.map(card => `<div class="card">${card}</div>`).join('');
+    }
+
+    function startGame() {
+      const bet = parseInt(betAmountInput.value);
+      
+      if (bet < 10) {
+        app.showMessage('Minimum bet is 10 points!', 'warning');
+        return;
+      }
+
+      if (!currentBet) {
+        app.showMessage('Select a bet type first!', 'warning');
+        return;
+      }
+
+      if (!app.subtractPoints(bet)) return;
+
+      currentBetAmount = bet;
+      createDeck();
+      playerHand = [drawCard(), drawCard()];
+      bankerHand = [drawCard(), drawCard()];
+      gameActive = true;
+
+      bettingPhase.style.display = 'none';
+      gamePhase.style.display = 'block';
+      statusDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      displayCards(playerHand, 'playerCards');
+      displayCards(bankerHand, 'bankerCards');
+      
+      const playerValue = calculateHand(playerHand);
+      const bankerValue = calculateHand(bankerHand);
+
+      document.getElementById('playerTotal').textContent = playerValue;
+      document.getElementById('bankerTotal').textContent = bankerValue;
+
+      setTimeout(() => {
+        determineWinner(playerValue, bankerValue);
+      }, 1500);
+    }
+
+    function determineWinner(playerValue, bankerValue) {
+      let won = false;
+      let winnings = 0;
+      let message = '';
+
+      if (playerValue > bankerValue) {
+        if (currentBet === 'player') {
+          won = true;
+          winnings = currentBetAmount * 2;
+          message = '🎉 Player wins! You earned ' + winnings + ' points!';
+        } else {
+          message = '😔 Player wins. You lost ' + currentBetAmount + ' points.';
+        }
+      } else if (bankerValue > playerValue) {
+        if (currentBet === 'banker') {
+          won = true;
+          winnings = Math.floor(currentBetAmount * 1.95);
+          message = '🎉 Banker wins! You earned ' + winnings + ' points!';
+        } else {
+          message = '😔 Banker wins. You lost ' + currentBetAmount + ' points.';
+        }
+      } else {
+        if (currentBet === 'tie') {
+          won = true;
+          winnings = currentBetAmount * 9;
+          message = '🤝 Tie! You won ' + winnings + ' points!';
+          statusDiv.className = 'status show tie';
+        } else {
+          message = '🤝 Tie! Your ' + currentBetAmount + ' points are returned.';
+          app.addPoints(currentBetAmount);
+          app.recordGame('Baccarat', 0);
+          statusDiv.className = 'status show tie';
+        }
+      }
+
+      if (won) {
+        app.addPoints(winnings);
+        app.recordGame('Baccarat', winnings - currentBetAmount);
+        statusDiv.className = 'status show win';
+      } else if (playerValue !== bankerValue) {
+        app.recordGame('Baccarat', -currentBetAmount);
+        statusDiv.className = 'status show lose';
+      }
+
+      if (playerValue !== bankerValue || currentBet !== 'tie') {
+        statusDiv.textContent = message;
+        statusDiv.style.display = 'block';
+      }
+
+      newGameBtn.style.display = 'block';
+      gameActive = false;
+    }
+
+    function resetGame() {
+      playerHand = [];
+      bankerHand = [];
+      currentBet = '';
+      currentBetAmount = 0;
+      gameActive = false;
+
+      bettingPhase.style.display = 'block';
+      gamePhase.style.display = 'none';
+      statusDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      betAmountInput.max = Math.max(10, app.user.points);
+    }
+
+    betAmountInput.max = Math.max(10, app.user.points);
+  </script>
+</body>
+</html>

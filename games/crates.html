@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crates - BetPop</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .crates-game {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(17, 24, 39, 0.3));
+      border: 3px solid var(--accent-color);
+      border-radius: 15px;
+      padding: 40px;
+      margin: 30px 0;
+    }
+
+    .crates-display {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+      min-height: 150px;
+    }
+
+    .crate {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #8b4513, #a0522d);
+      border: 3px solid #654321;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .crate:hover:not(.opened) {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .crate.opened {
+      background: linear-gradient(135deg, #4a4a4a, #2a2a2a);
+      cursor: default;
+    }
+
+    .crate-label {
+      position: absolute;
+      bottom: 5px;
+      font-size: 0.7rem;
+      color: #cccccc;
+      font-weight: bold;
+    }
+
+    .reward-display {
+      text-align: center;
+      font-size: 2rem;
+      padding: 30px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 2px solid var(--primary-color);
+      border-radius: 10px;
+      margin: 20px 0;
+      display: none;
+    }
+
+    .reward-display.show {
+      display: block;
+      animation: slideDown 0.5s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reward-text {
+      font-size: 1.2rem;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .controls {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    .controls button {
+      padding: 12px 40px;
+      margin: 0 10px;
+      font-size: 1rem;
+    }
+
+    .betting-section {
+      background: rgba(139, 92, 246, 0.1);
+      border: 2px solid var(--primary-color);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .crate-tier-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 15px 0;
+    }
+
+    .tier-btn {
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-light);
+      font-weight: bold;
+    }
+
+    .tier-btn:hover {
+      background: rgba(139, 92, 246, 0.2);
+      border-color: var(--accent-color);
+    }
+
+    .tier-btn.selected {
+      background: var(--primary-color);
+      border-color: var(--accent-color);
+      color: white;
+    }
+
+    .tier-name {
+      font-size: 1rem;
+      margin-bottom: 5px;
+    }
+
+    .tier-cost {
+      font-size: 0.85rem;
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎰 BetPop</h1>
+      <nav>
+        <a href="../index.html">Home</a>
+        <a href="../games.html">Games</a>
+        <a href="../leaderboard.html">Leaderboard</a>
+        <a href="../profile.html">Profile</a>
+        <div class="points-display">
+          <span class="points-display-value">1000</span> Points
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="message-container"></div>
+
+  <main class="container">
+    <div style="margin-bottom: 20px;">
+      <a href="../games.html" class="btn btn-secondary">← Back to Games</a>
+    </div>
+
+    <h2>📦 Crates</h2>
+    <p style="color: var(--text-light); margin-bottom: 30px;">Open mystery crates and discover random rewards!</p>
+
+    <div class="crates-game">
+      <div id="bettingPhase">
+        <h3>Choose Your Crate Type 🎁</h3>
+        <div class="betting-section">
+          <h4>Crate Tiers:</h4>
+          <div class="crate-tier-selector">
+            <button class="tier-btn selected" data-tier="common">
+              <div class="tier-name">🟢 Common</div>
+              <div class="tier-cost">50 points each</div>
+            </button>
+            <button class="tier-btn" data-tier="rare">
+              <div class="tier-name">🔵 Rare</div>
+              <div class="tier-cost">150 points each</div>
+            </button>
+            <button class="tier-btn" data-tier="epic">
+              <div class="tier-name">🟣 Epic</div>
+              <div class="tier-cost">300 points each</div>
+            </button>
+            <button class="tier-btn" data-tier="legendary">
+              <div class="tier-name">🟡 Legendary</div>
+              <div class="tier-cost">500 points each</div>
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0;">
+            <div>
+              <label for="crateCount">Number of Crates:</label>
+              <input type="number" id="crateCount" min="1" max="10" value="3">
+            </div>
+            <div>
+              <label>Your Points:</label>
+              <div style="padding: 12px; background: rgba(139, 92, 246, 0.2); border-radius: 6px; border: 1px solid var(--primary-color);">
+                <span class="points-display-value" style="color: var(--accent-color); font-weight: bold;">1000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="startBtn" class="btn" style="display: block; margin: 20px auto; padding: 15px 40px; font-size: 1.1rem;">Open Crates</button>
+      </div>
+
+      <div id="gamePhase" style="display: none;">
+        <h3>Click on the crates to reveal your rewards! 🎉</h3>
+        <div class="crates-display" id="cratesDisplay"></div>
+
+        <div id="reward" class="reward-display">
+          <div style="font-size: 3rem;" id="rewardIcon">🎁</div>
+          <div id="rewardAmount" style="font-size: 1.8rem; color: var(--accent-color); font-weight: bold;">+0</div>
+          <div class="reward-text" id="rewardText">Points</div>
+        </div>
+
+        <div style="text-align: center; margin: 20px 0;" id="summaryDiv" style="display: none;">
+          <div style="font-size: 1.2rem; color: var(--text-light); margin: 15px 0;">
+            Total Rewards: <span style="color: var(--accent-color); font-weight: bold;" id="totalRewards">0</span> points
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="newGameBtn" class="btn btn-secondary" style="display: none;">Open More Crates</button>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h3>📋 How to Play Crates</h3>
+      <div class="grid">
+        <div class="card">
+          <h3>Choose Tier</h3>
+          <p>Pick a crate tier: Common, Rare, Epic, or Legendary. Higher tiers cost more but have better rewards!</p>
+        </div>
+        <div class="card">
+          <h3>Select Quantity</h3>
+          <p>Choose how many crates to open (1-10). The cost is multiplied by quantity.</p>
+        </div>
+        <div class="card">
+          <h3>Open & Win</h3>
+          <p>Click each crate to reveal its contents. Get random rewards from 0x to 10x your investment!</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 40px;">
+      <h3>💰 Reward Ranges (per 100 points invested)</h3>
+      <div class="card">
+        <p><strong>🟢 Common:</strong> 0 - 200 points (avg: 80)</p>
+        <p><strong>🔵 Rare:</strong> 50 - 500 points (avg: 250)</p>
+        <p><strong>🟣 Epic:</strong> 100 - 1,500 points (avg: 600)</p>
+        <p><strong>🟡 Legendary:</strong> 200 - 5,000 points (avg: 1,500)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 BetPop - All rights reserved. Play responsibly. 🎮</p>
+  </footer>
+
+  <script src="../assets/js/app.js"></script>
+  <script>
+    const TIER_COSTS = {
+      common: 50,
+      rare: 150,
+      epic: 300,
+      legendary: 500
+    };
+
+    const REWARD_RANGES = {
+      common: { min: 0, avg: 80, max: 200 },
+      rare: { min: 50, avg: 250, max: 500 },
+      epic: { min: 100, avg: 600, max: 1500 },
+      legendary: { min: 200, avg: 1500, max: 5000 }
+    };
+
+    let selectedTier = 'common';
+    let crateCount = 0;
+    let totalCost = 0;
+    let cratesOpened = 0;
+    let totalRewards = 0;
+    let rewards = [];
+
+    const tierBtns = document.querySelectorAll('.tier-btn');
+    const crateCountInput = document.getElementById('crateCount');
+    const startBtn = document.getElementById('startBtn');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const cratesDisplay = document.getElementById('cratesDisplay');
+    const rewardDiv = document.getElementById('reward');
+    const rewardIcon = document.getElementById('rewardIcon');
+    const rewardAmount = document.getElementById('rewardAmount');
+    const rewardText = document.getElementById('rewardText');
+    const totalRewardsDisplay = document.getElementById('totalRewards');
+    const summaryDiv = document.getElementById('summaryDiv');
+
+    tierBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tierBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedTier = btn.dataset.tier;
+      });
+    });
+
+    startBtn.addEventListener('click', startGame);
+    newGameBtn.addEventListener('click', resetGame);
+
+    function generateReward() {
+      const range = REWARD_RANGES[selectedTier];
+      const variance = Math.random();
+      
+      if (variance < 0.7) {
+        // 70% chance: lower rewards
+        return Math.floor(range.min + Math.random() * (range.avg - range.min));
+      } else if (variance < 0.95) {
+        // 25% chance: medium rewards
+        return Math.floor(range.avg + Math.random() * (range.max - range.avg) * 0.5);
+      } else {
+        // 5% chance: jackpot
+        return Math.floor(range.max * 0.8 + Math.random() * range.max * 0.2);
+      }
+    }
+
+    function startGame() {
+      crateCount = parseInt(crateCountInput.value);
+      if (crateCount < 1 || crateCount > 10) {
+        app.showMessage('Select 1-10 crates!', 'warning');
+        return;
+      }
+
+      totalCost = crateCount * TIER_COSTS[selectedTier];
+      if (!app.subtractPoints(totalCost)) return;
+
+      cratesOpened = 0;
+      totalRewards = 0;
+      rewards = [];
+
+      for (let i = 0; i < crateCount; i++) {
+        rewards.push(generateReward());
+      }
+
+      document.getElementById('bettingPhase').style.display = 'none';
+      document.getElementById('gamePhase').style.display = 'block';
+      rewardDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      displayCrates();
+    }
+
+    function displayCrates() {
+      cratesDisplay.innerHTML = '';
+      for (let i = 0; i < crateCount; i++) {
+        const crate = document.createElement('div');
+        crate.className = 'crate';
+        crate.textContent = '📦';
+        crate.onclick = () => openCrate(i, crate);
+        crate.dataset.index = i;
+        cratesDisplay.appendChild(crate);
+      }
+    }
+
+    function openCrate(index, element) {
+      if (element.classList.contains('opened')) return;
+      
+      element.classList.add('opened');
+      const reward = rewards[index];
+      cratesOpened++;
+      totalRewards += reward;
+
+      // Show reward
+      const icons = ['🎯', '💎', '⭐', '🏆', '🎁', '💰'];
+      rewardIcon.textContent = icons[Math.floor(Math.random() * icons.length)];
+      rewardAmount.textContent = '+' + reward;
+      rewardText.textContent = reward > REWARD_RANGES[selectedTier].avg * 1.5 ? '🎉 GREAT FIND!' : 'Points';
+      rewardDiv.classList.remove('show');
+      setTimeout(() => {
+        rewardDiv.classList.add('show');
+      }, 10);
+
+      if (cratesOpened === crateCount) {
+        setTimeout(() => {
+          finishGame();
+        }, 1500);
+      }
+    }
+
+    function finishGame() {
+      const netReward = totalRewards - totalCost;
+      app.addPoints(totalRewards);
+      app.recordGame('Crates', netReward);
+
+      totalRewardsDisplay.textContent = totalRewards;
+      summaryDiv.style.display = 'block';
+
+      if (netReward > 0) {
+        app.showMessage(`You made ${netReward} points profit!`, 'success');
+      } else {
+        app.showMessage(`Better luck next time!`, 'warning');
+      }
+
+      newGameBtn.style.display = 'block';
+    }
+
+    function resetGame() {
+      selectedTier = 'common';
+      crateCount = 0;
+      totalCost = 0;
+      cratesOpened = 0;
+      totalRewards = 0;
+      rewards = [];
+
+      document.getElementById('bettingPhase').style.display = 'block';
+      document.getElementById('gamePhase').style.display = 'none';
+      rewardDiv.style.display = 'none';
+      summaryDiv.style.display = 'none';
+      newGameBtn.style.display = 'none';
+
+      tierBtns.forEach(b => b.classList.remove('selected'));
+      tierBtns[0].classList.add('selected');
+
+      crateCountInput.max = Math.min(10, Math.floor(app.user.points / TIER_COSTS[selectedTier]));
+    }
+
+    crateCountInput.max = Math.min(10, Math.floor(app.user.points / TIER_COSTS[selectedTier]));
+  </script>
+</body>
+</html>
